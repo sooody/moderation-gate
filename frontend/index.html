@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>ModerationGate 控制台</title>
+<style>
+:root{--teal:#0f766e;--teal2:#115e59;--amber:#f59e0b;--ink:#12312e;--mut:#5f7a76;--bg:#eef6f4;--panel:#fff;--line:#cfe3de;--bad:#dc2626;--ok:#15803d;--flag:#d97706}
+*{box-sizing:border-box}body{margin:0;font-family:"Noto Sans CJK SC",system-ui,sans-serif;background:var(--bg);color:var(--ink);display:flex;min-height:100vh}
+aside{width:248px;background:linear-gradient(180deg,var(--teal2),#0b3f3a);color:#e6fff9;padding:26px 20px;display:flex;flex-direction:column;gap:18px;position:sticky;top:0;height:100vh}
+.logo{font-size:25px;font-weight:800;line-height:1.15}.logo span{color:var(--amber)}
+.tagline{font-size:13px;opacity:.82;line-height:1.6}
+nav{display:grid;gap:8px;margin-top:8px}nav a{color:#d7f5ee;text-decoration:none;padding:10px 12px;border-radius:10px;font-size:14px}nav a.on{background:rgba(255,255,255,.14);font-weight:700}
+.sidebox{margin-top:auto;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:14px;padding:14px;font-size:12px;line-height:1.7;word-break:break-all}
+.sidebox a{color:#fde68a}
+main{flex:1;padding:22px 30px 30px;max-width:1180px}
+h1{margin:0 0 6px;font-size:30px}.sub{color:var(--mut);line-height:1.65;margin:0 0 22px}
+.grid{display:grid;grid-template-columns:1.05fr .95fr;gap:20px;align-items:start}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 10px 30px rgba(15,118,110,.08)}
+.panel h2{margin:0 0 4px;font-size:19px}.hint{color:var(--mut);font-size:13px;line-height:1.6}
+.steps{display:flex;gap:8px;margin:16px 0}.step{flex:1;text-align:center;font-size:12px;padding:9px 4px;border-radius:99px;background:#e7f2ef;color:var(--mut);font-weight:700}
+.step.on{background:var(--teal);color:#fff}.step.done{background:#bbf7d0;color:#14532d}
+label{display:block;font-size:13px;font-weight:700;margin:16px 0 6px}
+input,textarea{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:11px 13px;font:inherit;background:#fbfefd}
+input:focus,textarea:focus{outline:2px solid #99f6e4;border-color:var(--teal)}
+button{border:0;border-radius:12px;padding:12px 20px;font-weight:800;cursor:pointer;background:var(--amber);color:#451a03;font-size:15px}
+button.teal{background:var(--teal);color:#fff}button.ghost{background:#fff;border:1.5px solid var(--line);color:var(--ink)}
+button:disabled{opacity:.55;cursor:wait}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.between{justify-content:space-between}
+#account{font-size:13px;color:var(--mut);word-break:break-all}
+table{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:14px}
+th{text-align:left;color:var(--mut);font-size:12px;padding:8px 6px;border-bottom:2px solid var(--line)}
+td{padding:11px 6px;border-bottom:1px solid #e5efec;vertical-align:top;word-break:break-all}
+.badge{display:inline-block;white-space:nowrap;padding:3px 10px;border-radius:99px;font-weight:800;font-size:12px}
+.ALLOW{background:#dcfce7;color:var(--ok)}.REMOVE{background:#fee2e2;color:var(--bad)}.FLAG{background:#fef3c7;color:var(--flag)}.pending{background:#e0f2fe;color:#0369a1}
+#log{margin-top:18px;background:#0b2e2a;color:#a7f3d0;border-radius:14px;padding:16px 18px;font-family:ui-monospace,monospace;font-size:12.5px;line-height:1.75;white-space:pre-wrap;word-break:break-all;min-height:74px}
+#log a{color:#fde68a}
+.spinner{display:inline-block;width:14px;height:14px;border:3px solid #99f6e4;border-top-color:var(--teal);border-radius:50%;animation:spin .8s linear infinite;vertical-align:-2px;margin-right:7px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.verdictBig{font-size:34px;font-weight:900;letter-spacing:.04em}
+@media(max-width:900px){body{display:block}aside{width:auto;height:auto;position:static}.grid{grid-template-columns:1fr}main{padding:22px 16px}}
+</style>
+</head>
+<body>
+<aside>
+  <div class="logo">Moderation<span>Gate</span></div>
+  <div class="tagline">社区规则钉在链上，验证者抓页面按规则判定。放行、标记还是移除，结果别的合约能直接读。</div>
+  <nav>
+    <a class="on" href="#open">＋ 新建审核案例</a>
+    <a href="#cases">▦ 案例台账</a>
+    <a href="#log">⌁ 交易日志</a>
+  </nav>
+  <div class="sidebox">
+    GenLayer Studio 测试网<br/>
+    合约<br/><a id="contractLink" target="_blank" rel="noreferrer"></a><br/>
+    <span id="statsLine">案例统计加载中…</span>
+  </div>
+</aside>
+
+<main>
+  <h1>审核操作台</h1>
+  <p class="sub">三步：填内容链接和社区规则原文 → 开案把规则钉死 → 触发审核，验证者共识给出判定。</p>
+
+  <div class="grid">
+    <section class="panel" id="open">
+      <div class="row between"><h2>新建案例</h2><button class="ghost" id="connect">连接钱包</button></div>
+      <div id="account">未连接（Studio 测试网，测试 GEN 不花真钱）</div>
+      <div class="steps">
+        <div class="step on" id="s1">1 填链接与规则</div>
+        <div class="step" id="s2">2 开案上链</div>
+        <div class="step" id="s3">3 验证者判定</div>
+      </div>
+      <label>内容链接（公开页面）</label>
+      <input id="url" placeholder="https://example.com/post/123"/>
+      <label>社区规则原文（开案后钉死，至少 40 字）</label>
+      <textarea id="policy" rows="4" placeholder="写清什么允许、什么移除、什么标记给人工看…"></textarea>
+      <label>举报说明（只是上下文，不当证据）</label>
+      <input id="note" placeholder="为什么举报这条内容"/>
+      <div class="row" style="margin-top:18px">
+        <button id="openBtn">开案并钉住规则</button>
+        <button class="ghost" id="fillDemo">填入示例</button>
+      </div>
+      <p class="hint">开案成功后，案例会出现在右侧台账里，点「触发审核」即可让验证者抓页面判定。</p>
+    </section>
+
+    <section class="panel" id="cases">
+      <div class="row between"><h2>案例台账</h2><button class="ghost" id="refresh">刷新</button></div>
+      <div id="verdictBox" class="hint">判定结果会显示在这里。</div>
+      <table>
+        <thead><tr><th>#</th><th>内容链接</th><th>状态</th><th>判定</th><th></th></tr></thead>
+        <tbody id="tbody"><tr><td colspan="5">加载中…</td></tr></tbody>
+      </table>
+    </section>
+  </div>
+
+  <div id="log">就绪。连接钱包后即可开案；只看台账不需要钱包。</div>
+</main>
+
+<script type="module">
+let createClient = null, studionet = null;
+try {
+  ({ createClient } = await import("https://esm.sh/genlayer-js@latest"));
+  ({ studionet } = await import("https://esm.sh/genlayer-js@latest/chains"));
+} catch (e) { /* offline: UI still renders, chain calls report the error */ }
+
+const CONTRACT = "0xd2772d216fd8A1357369977ef7ca43397f37475C";
+const EXPLORER = "https://explorer-studio.genlayer.com";
+const $ = id => document.getElementById(id);
+$("contractLink").textContent = CONTRACT;
+$("contractLink").href = `${EXPLORER}/address/${CONTRACT}`;
+
+let client = createClient ? createClient({ chain: studionet }) : null;
+let account = null;
+const log = m => { $("log").textContent += "\n" + m; $("log").scrollTop = 1e9; };
+const setStep = n => [1,2,3].forEach(i => {
+  $("s"+i).className = "step" + (i < n ? " done" : i === n ? " on" : "");
+});
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+async function waitLifecycle(hash, label) {
+  log(`${label} 已提交: ${hash}`);
+  log(`  浏览器: ${EXPLORER}/tx/${hash}`);
+  const receipt = await client.waitForTransactionReceipt({
+    hash, status: "ACCEPTED", interval: 4000, retries: 90,
+  });
+  log(`${label} 已被验证者共识接受。`);
+  client.waitForTransactionReceipt({ hash, status: "FINALIZED", interval: 8000, retries: 90 })
+    .then(() => log(`${label} 已最终确认。`))
+    .catch(() => log(`${label}: 最终确认还在申诉窗口内等待。`));
+  return receipt;
+}
+
+$("connect").onclick = async () => {
+  if (!window.ethereum) { log("没找到钱包插件，请装 MetaMask 后刷新。"); return; }
+  try {
+    const [address] = await window.ethereum.request({ method: "eth_requestAccounts" });
+    account = address;
+    client = createClient({ chain: studionet, account: address, provider: window.ethereum });
+    $("account").textContent = "已连接: " + address;
+    log("钱包已连接: " + address);
+  } catch (e) { log("连接失败: " + (e.message || e)); }
+};
+
+$("fillDemo").onclick = () => {
+  $("url").value = "https://www.wikipedia.org/";
+  $("policy").value = "This is a family-friendly learning community. ALLOW educational, technical and general informational content. REMOVE content whose primary subject is gambling or betting, including pages mainly about casinos, wagering or gambling games. FLAG anything borderline that a human moderator should review.";
+  $("note").value = "Routine check of a general knowledge portal.";
+  setStep(1); log("示例已填入，检查后点「开案并钉住规则」。");
+};
+
+$("openBtn").onclick = async ev => {
+  if (!account) { log("先连接钱包。"); return; }
+  const url = $("url").value.trim(), policy = $("policy").value.trim(), note = $("note").value.trim();
+  if (!/^https?:\/\//.test(url)) { log("内容链接必须是公开的 http(s) 地址。"); return; }
+  if (policy.length < 40) { log("规则太短，至少 40 字，写清允许 / 移除 / 标记三档。"); return; }
+  ev.target.disabled = true; ev.target.innerHTML = '<span class="spinner"></span>开案上链中…'; setStep(2);
+  try {
+    const hash = await client.writeContract({
+      address: CONTRACT, functionName: "open_case", args: [url, policy, note], value: 0n,
+    });
+    await waitLifecycle(hash, "open_case");
+    setStep(3); log("开案成功，规则已钉死。在台账里点「触发审核」。");
+    await refresh();
+  } catch (e) { log("open_case 失败: " + (e.message || e)); setStep(1); }
+  ev.target.disabled = false; ev.target.textContent = "开案并钉住规则";
+};
+
+async function moderate(id, btn) {
+  if (!account) { log("先连接钱包。"); return; }
+  btn.disabled = true; btn.innerHTML = '<span class="spinner"></span>验证者判定中…'; setStep(3);
+  try {
+    const hash = await client.writeContract({
+      address: CONTRACT, functionName: "moderate_case", args: [id], value: 0n,
+    });
+    await waitLifecycle(hash, `moderate_case #${id}`);
+    const verdict = await client.readContract({
+      address: CONTRACT, functionName: "get_verdict", args: [id],
+    });
+    $("verdictBox").innerHTML =
+      `案例 #${id} 判定<br/><span class="verdictBig">${esc(verdict)}</span>`;
+    log(`案例 #${id} 判定: ${verdict}（get_verdict 已回读）`);
+    await refresh();
+  } catch (e) { log("moderate_case 失败: " + (e.message || e)); }
+  btn.disabled = false; btn.textContent = "触发审核";
+}
+
+function renderCases(cases) {
+  const tb = $("tbody"); tb.innerHTML = "";
+  if (!cases.length) { tb.innerHTML = '<tr><td colspan="5">还没有案例。</td></tr>'; return; }
+  for (const c of [...cases].reverse()) {
+    const tr = document.createElement("tr");
+    const badge = c.verdict
+      ? `<span class="badge ${esc(c.verdict)}">${esc(c.verdict)}</span>`
+      : '<span class="badge pending">待判定</span>';
+    tr.innerHTML = `<td>${esc(c.id)}</td>
+      <td><a href="${esc(c.content_url)}" target="_blank" rel="noreferrer">${esc(c.content_url)}</a></td>
+      <td>${esc(c.status)}</td><td>${badge}</td><td></td>`;
+    if (c.status === "pending") {
+      const btn = document.createElement("button");
+      btn.className = "teal"; btn.textContent = "触发审核";
+      btn.onclick = () => moderate(c.id, btn);
+      tr.lastChild.appendChild(btn);
+    }
+    tb.appendChild(tr);
+  }
+}
+
+async function refresh() {
+  try {
+    const [cases, stats] = await Promise.all([
+      client.readContract({ address: CONTRACT, functionName: "list_cases", args: [] }),
+      client.readContract({ address: CONTRACT, functionName: "stats", args: [] }),
+    ]);
+    renderCases(cases);
+    $("statsLine").textContent = `已开案 ${stats.cases_opened} · 已判定 ${stats.cases_decided}`;
+  } catch (e) {
+    $("tbody").innerHTML = `<tr><td colspan="5">台账加载失败: ${esc(e.message || e)}</td></tr>`;
+  }
+}
+$("refresh").onclick = refresh;
+
+// Recording / screenshot state: #state=<base64 JSON> renders a captured
+// real operation stage without touching the chain.
+const m = location.hash.match(/state=([A-Za-z0-9+/=]+)/);
+if (m) {
+  try {
+    const s = JSON.parse(decodeURIComponent(escape(atob(m[1]))));
+    if (s.url !== undefined) $("url").value = s.url;
+    if (s.policy !== undefined) $("policy").value = s.policy;
+    if (s.note !== undefined) $("note").value = s.note;
+    if (s.account) $("account").textContent = "已连接: " + s.account;
+    if (s.step) setStep(s.step);
+    if (s.cases) renderCases(s.cases);
+    if (s.stats) $("statsLine").textContent = s.stats;
+    if (s.verdictBox) $("verdictBox").innerHTML = s.verdictBox;
+    if (s.log) $("log").textContent = s.log;
+    if (s.openBtn) $("openBtn").innerHTML = s.openBtn;
+  } catch (e) { /* ignore bad state */ }
+} else {
+  refresh();
+}
+</script>
+</body>
+</html>

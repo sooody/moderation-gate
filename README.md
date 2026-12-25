@@ -34,8 +34,32 @@ ModerationGate 是我把这个判断单独抽出来的一个小合约：
 
 第二个案例不是说维基百科这个词条有什么问题，
 只是拿一个主题明确的公开页面当测试夹具，验证规则能不能被真正执行。
-两个结果都经验证者共识接受，`stats()` 回读为
-`{cases_opened: 2, cases_decided: 2}`。
+两个结果都经验证者共识接受。2026-12-25 做操作端演示时又真跑了两案，
+同一份规则：维基百科门户判 `ALLOW`
+（审核交易 `0x091805c88a5154661b9b24fd8f95b10db63cbb33dfea43fbb7b36e766918d21d`），
+扑克词条判 `REMOVE`
+（审核交易 `0xf2f5adf7355c8f06739a8d3957b6483fe2a91d063425585675cfc83031873e3e`）。
+`stats()` 回读为 `{cases_opened: 4, cases_decided: 4}`。
+
+## 操作端
+
+`frontend/index.html` 是审核操作台，单文件、无构建步骤：
+左侧栏控制台布局，右边案例台账表格。连接钱包后填内容链接和规则原文，
+点「开案并钉住规则」调 `open_case`，台账里对待判定案例点「触发审核」
+调 `moderate_case`，判定出来后用 `get_verdict` 回读显示，
+交易日志会给出每笔交易的浏览器链接和共识接受状态。
+
+本地打开：
+
+```bash
+python3 -m http.server 8000
+# 浏览器开 http://localhost:8000/frontend/
+```
+
+只看台账不需要钱包（直接读 `list_cases` / `stats`）；
+开案和触发审核需要钱包在 Studio 测试网签名，用测试 GEN，不花真钱。
+操作演示视频在 [`docs/demo.mp4`](docs/demo.mp4)，
+录的是上面案例 3、4 的真实操作过程和链上判定。
 
 ## 接口
 
@@ -90,7 +114,9 @@ stats() -> dict                   # {cases_opened, cases_decided}
 
 ```
 contracts/moderation_gate.py  Intelligent Contract
+frontend/index.html           审核操作台（开案 / 触发审核 / 台账）
 scripts/deploy_and_verify.py  部署到 Studio 测试网并实测两个案例
+docs/demo.mp4                 真实操作演示视频
 docs/SUBMISSION.md            Portal 提交说明
 deployment.json               部署和实测交易记录
 ```

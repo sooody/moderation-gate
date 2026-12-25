@@ -11,7 +11,13 @@
   "moderate_remove_tx": "0x30d04f5a86d51d1aae96fb59248196a8d8f2d2760c3eb2539849ec7cfdd97070",
   "case_2_verdict": "REMOVE",
   "stats": {
-    "cases_decided": 2,
-    "cases_opened": 2
-  }
+    "cases_decided": 4,
+    "cases_opened": 4
+  },
+  "open_allow2_tx": "0xc17f868367a69ff254f01b5b3932259f42eaa89e6facca6aafb3f175e14d60bd",
+  "moderate_allow2_tx": "0x091805c88a5154661b9b24fd8f95b10db63cbb33dfea43fbb7b36e766918d21d",
+  "case_3_verdict": "ALLOW",
+  "open_remove2_tx": "0xcaa996e7fc3d4086f517fdefdc3af93c29965380ab0490b3a086cd0b84460fc7",
+  "moderate_remove2_tx": "0xf2f5adf7355c8f06739a8d3957b6483fe2a91d063425585675cfc83031873e3e",
+  "case_4_verdict": "REMOVE"
 }
