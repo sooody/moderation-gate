@@ -1,0 +1,17 @@
+{
+  "network": "GenLayer Studio (studionet)",
+  "deployer": "0x930874049b35Bab688AE2D297dfDB399d7698f27",
+  "deploy_tx": "0x06d24565c70c00121a5d6ffc31b67410025621550b46239afd9dbbc688598853",
+  "contract": "0xd2772d216fd8A1357369977ef7ca43397f37475C",
+  "explorer": "https://explorer-studio.genlayer.com/address/0xd2772d216fd8A1357369977ef7ca43397f37475C",
+  "open_allow_tx": "0x873316497380b269a542a6cb44b493e9878fc74e683e04ec14a6e867d474a668",
+  "moderate_allow_tx": "0x59ca725916c3804b3df3dba1893f727d4057111957315fbd688b6b33bcd7ee99",
+  "case_1_verdict": "ALLOW",
+  "open_remove_tx": "0xc6d0c3ce9f4f735cc537674ea7cb9a606cc525c90ca8f9f6a98d48680629f795",
+  "moderate_remove_tx": "0x30d04f5a86d51d1aae96fb59248196a8d8f2d2760c3eb2539849ec7cfdd97070",
+  "case_2_verdict": "REMOVE",
+  "stats": {
+    "cases_decided": 2,
+    "cases_opened": 2
+  }
+}
